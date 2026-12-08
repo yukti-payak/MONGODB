@@ -9,6 +9,18 @@ const singleFieldIndex = async (students) => {
     console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
 };
 
+const compoundIndex = async (students) => {
+    // 1 = ascending, -1 = descending
+    await students.createIndex({ department: 1, age: -1 });
+    console.log("Created compound index on department and age");
+
+    const stats = await students
+        .find({ department: "CS", age: { $gt: 20 } })
+        .explain("executionStats");
+    console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
+};
+
+
 const resetIndexes = async (students) => {
     await students.dropIndexes();
     console.log("All custom indexes dropped!");
