@@ -20,6 +20,17 @@ const compoundIndex = async (students) => {
     console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
 };
 
+const multikeyIndex = async (students) => {
+    await students.createIndex({ skills: 1 });
+    console.log("Created multikey index on skills array");
+
+    const stats = await students
+        .find({ skills: "MongoDB" })
+        .explain("executionStats");
+    console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
+};
+
+
 
 const resetIndexes = async (students) => {
     await students.dropIndexes();
