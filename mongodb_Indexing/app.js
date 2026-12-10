@@ -41,6 +41,17 @@ const textIndex = async (students) => {
 };
 
 
+const uniqueIndex = async (students) => {
+    await students.createIndex({ rollNumber: 1 }, { unique: true });
+    console.log("Created unique index on rollNumber");
+
+    const stats = await students
+        .find({ rollNumber: 101 })
+        .explain("executionStats");
+    console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
+};
+
+
 const resetIndexes = async (students) => {
     await students.dropIndexes();
     console.log("All custom indexes dropped!");
