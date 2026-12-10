@@ -30,6 +30,15 @@ const multikeyIndex = async (students) => {
     console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
 };
 
+const textIndex = async (students) => {
+    await students.createIndex({ bio: "text" });
+    console.log("Created text index on bio");
+
+    const stats = await students
+        .find({ $text: { $search: "developer" } })
+        .explain("executionStats");
+    console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
+};
 
 
 const resetIndexes = async (students) => {
