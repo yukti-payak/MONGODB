@@ -57,6 +57,17 @@ const resetIndexes = async (students) => {
     console.log("All custom indexes dropped!");
 };
 
+const ttlIndex = async (students) => {
+    // Deletes documents 3600 seconds (1 hour) after 'createdAt'
+    await students.createIndex({ createdAt: 1 }, { expireAfterSeconds: 3600 });
+    console.log("Created TTL index on createdAt");
+
+    const stats = await students
+        .find({ createdAt: { $lt: new Date() } })
+        .explain("executionStats");
+    console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
+};
+
 
 const run = async () => {
     try {
