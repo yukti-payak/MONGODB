@@ -68,6 +68,20 @@ const ttlIndex = async (students) => {
     console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
 };
 
+const partialIndex = async (students) => {
+    await students.createIndex(
+        { email: 1 },
+        { partialFilterExpression: { isActive: true } }
+    );
+    console.log("Created partial index on email for active students");
+
+    // Note: Query MUST include the filter condition to use the partial index
+    const stats = await students
+        .find({ email: "rahul@gmail.com", isActive: true })
+        .explain("executionStats");
+    console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
+};
+
 
 const run = async () => {
     try {
