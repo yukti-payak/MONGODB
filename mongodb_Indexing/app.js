@@ -82,6 +82,22 @@ const partialIndex = async (students) => {
     console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
 };
 
+const geoIndex = async (students) => {
+    await students.createIndex({ location: "2dsphere" });
+    console.log("Created 2dsphere index on location");
+
+    const stats = await students.find({
+        location: {
+            $near: {
+                $geometry: { type: "Point", coordinates: [72.8777, 19.0760] },
+                $maxDistance: 5000 // meters
+            }
+        }
+    }).explain("executionStats");
+    console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // GEO_NEAR_2DSPHERE
+};
+
+
 
 const run = async () => {
     try {
