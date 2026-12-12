@@ -97,6 +97,16 @@ const geoIndex = async (students) => {
     console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // GEO_NEAR_2DSPHERE
 };
 
+const hashedIndex = async (students) => {
+    await students.createIndex({ studentId: "hashed" });
+    console.log("Created hashed index on studentId");
+
+    // Works for equality matches, not range queries
+    const stats = await students
+        .find({ studentId: "STU_9981" })
+        .explain("executionStats");
+    console.log("Stage:", stats.queryPlanner.winningPlan.inputStage.stage); // IXSCAN
+};
 
 
 const run = async () => {
